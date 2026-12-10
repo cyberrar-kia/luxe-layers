@@ -19,7 +19,7 @@ export default async function StoreHomePage() {
       <Hero businessName={settings.business_name} tagline={settings.tagline} heroMediaUrl={settings.hero_media_url} />
 
       <div id="products" className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
-        <h2 className="mb-6 text-2xl font-extrabold tracking-tight text-midnight sm:text-3xl">Trending now</h2>
+        <h2 className="mb-6 text-2xl font-extrabold tracking-tight text-midnight sm:text-3xl">Top Collection</h2>
 
         {products.length === 0 ? (
           <div className="card text-center text-stone-600">
