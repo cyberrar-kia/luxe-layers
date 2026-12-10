@@ -20,7 +20,7 @@ function format(ms: number): { h: string; m: string; s: string } {
 }
 
 function Digits({ value }: { value: string }) {
-  return <span className="rounded-md bg-white/20 px-1.5 py-0.5 font-mono tabular-nums">{value}</span>;
+  return <span className="rounded-md bg-white/20 px-1 py-0.5 font-mono tabular-nums sm:px-1.5">{value}</span>;
 }
 
 /** A discount-countdown urgency bar above the header — resets nightly at
@@ -42,21 +42,19 @@ export function MarqueeBar() {
   const { h, m, s } = format(remaining ?? 0);
 
   return (
-    <div className="overflow-hidden bg-[var(--brand)] py-2.5 text-sm font-bold tracking-wide text-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0">
+    <div className="bg-[var(--brand)] px-3 py-2.5 text-xs font-bold tracking-wide text-white sm:text-sm">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5">
           <path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" />
           <circle cx="7" cy="18" r="1.8" />
           <circle cx="17.5" cy="18" r="1.8" />
         </svg>
-        <span className="flex items-center gap-2 whitespace-nowrap">
-          Order now — current discounts end in
-          {remaining !== null && (
-            <span className="flex items-center gap-1">
-              <Digits value={h} />:<Digits value={m} />:<Digits value={s} />
-            </span>
-          )}
-        </span>
+        <span>Order now — current discounts end in</span>
+        {remaining !== null && (
+          <span className="flex items-center gap-1 whitespace-nowrap">
+            <Digits value={h} />:<Digits value={m} />:<Digits value={s} />
+          </span>
+        )}
       </div>
     </div>
   );
