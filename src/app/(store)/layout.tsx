@@ -1,6 +1,7 @@
 import { CartProvider } from "@/components/CartProvider";
 import { StoreHeader } from "@/components/StoreHeader";
 import { MarqueeBar } from "@/components/MarqueeBar";
+import { HomeMarquee } from "@/components/HomeMarquee";
 import { getStoreSettings } from "@/lib/store-settings";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   return (
     <CartProvider>
       <div style={brandStyle}>
+        <HomeMarquee />
         <MarqueeBar />
         <div className="relative">
           <StoreHeader businessName={settings.business_name} logoUrl={settings.logo_url} />
