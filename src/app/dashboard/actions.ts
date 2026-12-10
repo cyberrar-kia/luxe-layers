@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { setDeliveryFees, setPixelIds, setStoreDetails, type DeliveryFee } from "@/lib/store-settings";
+import { setDeliveryFees, setHeroMediaUrl, setPixelIds, setStoreDetails, type DeliveryFee } from "@/lib/store-settings";
 import { createProduct } from "@/lib/products";
 import { uploadProductImage, UploadError } from "@/lib/storage";
 
@@ -55,6 +55,13 @@ export async function saveStoreDetailsAction(formData: FormData): Promise<void> 
   const tagline = String(formData.get("tagline") || "").trim();
   if (!businessName || !tagline) return;
   await setStoreDetails({ businessName, tagline });
+  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
+}
+
+export async function saveHeroMediaAction(formData: FormData): Promise<void> {
+  const url = String(formData.get("heroMediaUrl") || "").trim();
+  await setHeroMediaUrl(url || null);
   revalidatePath("/dashboard");
   revalidatePath("/", "layout");
 }

@@ -1,14 +1,42 @@
-export function Hero({ businessName, tagline }: { businessName: string; tagline: string }) {
+import Link from "next/link";
+import { HeroMedia } from "./HeroMedia";
+
+// Full-bleed hero — a real video (or photo) edge to edge, the pitch
+// overlaid on a dark gradient for legibility. Same treatment Selmo's own
+// "marketplace" storefront theme uses (see MarketplaceLanding.tsx), so Luxe
+// Layers' real site doesn't feel like a stripped-down stand-in. Falls back
+// to the plain midnight gradient when no hero media is set.
+export function Hero({ businessName, tagline, heroMediaUrl }: { businessName: string; tagline: string; heroMediaUrl: string | null }) {
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-midnight via-midnight to-midnight-2">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgb(198_242_78/0.12),transparent_55%)]" />
-      <div className="relative mx-auto max-w-5xl px-4 py-20 sm:py-28">
-        <div className="rise max-w-xl">
-          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{businessName}</h1>
-          <p className="mt-4 text-lg text-stone-200">{tagline}</p>
-          <a href="#products" className="btn mt-8 inline-flex">
+    <div
+      className="relative min-h-[28rem] overflow-hidden sm:min-h-[36rem]"
+      style={{ background: heroMediaUrl ? "#111" : undefined }}
+    >
+      {heroMediaUrl ? (
+        <HeroMedia url={heroMediaUrl} className="absolute inset-0" />
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-br from-midnight via-midnight to-midnight-2" />
+      )}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: heroMediaUrl
+            ? "linear-gradient(100deg, rgba(11,20,55,0.82) 0%, rgba(11,20,55,0.55) 28%, transparent 55%), linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 45%)"
+            : "radial-gradient(circle at 20% 20%, rgb(198 242 78 / 0.12), transparent 55%)",
+        }}
+      />
+      <div className="relative flex min-h-[28rem] max-w-xl flex-col justify-center px-6 py-16 sm:min-h-[36rem] sm:px-10 sm:py-24">
+        <div className="rise">
+          <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-white drop-shadow-lg sm:text-5xl">
+            {businessName}
+          </h1>
+          <p className="mt-4 max-w-md text-lg text-stone-200 drop-shadow-md">{tagline}</p>
+          <Link
+            href="#products"
+            className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-base font-bold text-midnight shadow-lg transition hover:-translate-y-0.5"
+          >
             Shop the collection →
-          </a>
+          </Link>
         </div>
       </div>
     </div>

@@ -15,10 +15,10 @@ export default async function StoreHomePage() {
 
   return (
     <>
-      <Hero businessName={settings.business_name} tagline={settings.tagline} />
+      <Hero businessName={settings.business_name} tagline={settings.tagline} heroMediaUrl={settings.hero_media_url} />
 
-      <div id="products" className="mx-auto max-w-5xl px-4 py-12">
-        <h2 className="mb-6 text-xl font-extrabold tracking-tight text-stone-900">Trending now</h2>
+      <div id="products" className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+        <h2 className="mb-6 text-2xl font-extrabold tracking-tight text-midnight sm:text-3xl">Trending now</h2>
 
         {products.length === 0 ? (
           <div className="card text-center text-stone-600">
@@ -26,35 +26,39 @@ export default async function StoreHomePage() {
             <p className="mt-1 text-sm">Check back soon.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
             {products.map((p) => {
               const image = p.images[0] ?? null;
               const soldOut = p.stock !== null && p.stock <= 0;
               return (
-                <div key={p.id} className="card group flex flex-col gap-2 p-3 transition hover:-translate-y-1 hover:shadow-pop">
+                <div key={p.id} className="group">
                   <Link href={`/p/${p.id}`} className="block">
-                    <div className="relative aspect-square overflow-hidden rounded-xl bg-stone-100">
+                    <div className="relative aspect-square overflow-hidden rounded-2xl bg-stone-100 ring-1 ring-stone-200 transition group-hover:shadow-xl">
                       {image ? (
                         <Image
                           src={image}
                           alt={p.name}
                           fill
-                          className="object-cover transition duration-300 group-hover:scale-105"
+                          className="object-cover transition duration-500 group-hover:scale-105"
                           unoptimized
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-xs text-stone-400">No image</div>
                       )}
                       {soldOut && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-stone-900/50 text-sm font-bold text-white">
+                        <span className="absolute inset-0 grid place-items-center bg-black/50 text-sm font-bold text-white">
                           Sold out
-                        </div>
+                        </span>
                       )}
                     </div>
-                    <p className="mt-2 line-clamp-2 text-sm font-semibold text-stone-900">{p.name}</p>
-                    <p className="text-sm font-bold text-midnight">{formatNaira(p.price_kobo)}</p>
+                    <p className="mt-3 line-clamp-1 text-sm font-semibold text-stone-900">{p.name}</p>
+                    <p className="text-base font-extrabold tabular-nums text-midnight">{formatNaira(p.price_kobo)}</p>
                   </Link>
-                  {!soldOut && <AddToCartButton productId={p.id} name={p.name} unitPriceKobo={p.price_kobo} image={image} />}
+                  {!soldOut && (
+                    <div className="mt-2">
+                      <AddToCartButton productId={p.id} name={p.name} unitPriceKobo={p.price_kobo} image={image} />
+                    </div>
+                  )}
                 </div>
               );
             })}

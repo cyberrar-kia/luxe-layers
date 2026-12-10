@@ -1,7 +1,7 @@
 import { listOrders } from "@/lib/orders";
 import { getStoreSettings } from "@/lib/store-settings";
 import { formatNaira } from "@/lib/money";
-import { saveDeliveryFeesAction, savePixelIdsAction, saveStoreDetailsAction } from "./actions";
+import { saveDeliveryFeesAction, saveHeroMediaAction, savePixelIdsAction, saveStoreDetailsAction } from "./actions";
 
 export default async function DashboardOverviewPage() {
   const [orders, settings] = await Promise.all([listOrders(), getStoreSettings()]);
@@ -43,6 +43,25 @@ export default async function DashboardOverviewPage() {
             <input id="tagline" name="tagline" defaultValue={settings.tagline} required className="input" />
           </div>
           <button type="submit" className="btn text-sm">
+            Save
+          </button>
+        </form>
+      </div>
+
+      <div className="card">
+        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Hero banner</h2>
+        <p className="mb-4 text-xs text-stone-500">
+          A full-bleed video or photo behind the homepage hero — paste a direct video link (.mp4), a YouTube link, or an
+          image URL. Leave blank for the plain background.
+        </p>
+        <form action={saveHeroMediaAction} className="flex gap-2">
+          <input
+            name="heroMediaUrl"
+            defaultValue={settings.hero_media_url ?? ""}
+            placeholder="https://… .mp4 or YouTube link"
+            className="input"
+          />
+          <button type="submit" className="btn shrink-0 text-sm">
             Save
           </button>
         </form>
