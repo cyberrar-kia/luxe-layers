@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { formatNaira } from "@/lib/money";
@@ -20,33 +21,56 @@ export default function CartPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 py-8">
-      <h1 className="text-lg font-extrabold text-stone-900">Your cart</h1>
-      <div className="card divide-y divide-stone-100 p-0">
-        {lines.map((l) => (
-          <div key={l.productId} className="flex items-center gap-3 p-4">
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-stone-900">{l.name}</p>
-              <p className="text-sm text-stone-500">{formatNaira(l.unitPriceKobo)}</p>
-            </div>
-            <input
-              type="number"
-              min={1}
-              value={l.quantity}
-              onChange={(e) => setQuantity(l.productId, Math.max(1, Number(e.target.value) || 1))}
-              className="input w-16 text-center"
-            />
-            <button type="button" onClick={() => remove(l.productId)} className="text-xs font-semibold text-stone-400 hover:text-red-600">
-              Remove
-            </button>
-          </div>
-        ))}
-      </div>
-      <div className="card flex items-center justify-between">
-        <span className="font-semibold text-stone-700">Subtotal</span>
-        <span className="text-lg font-bold text-midnight">{formatNaira(totalKobo)}</span>
+      <h1 className="text-lg font-extrabold tracking-tight text-midnight">Your cart</h1>
+      <div className="card">
+        <ul className="divide-y divide-stone-100">
+          {lines.map((l) => (
+            <li key={l.productId} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                {l.image && <Image src={l.image} alt="" fill className="object-cover" unoptimized />}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-stone-900">{l.name}</p>
+                <p className="text-sm text-stone-500">{formatNaira(l.unitPriceKobo)}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1 rounded-lg border border-stone-200">
+                <button
+                  type="button"
+                  onClick={() => setQuantity(l.productId, Math.max(0, l.quantity - 1))}
+                  className="grid h-8 w-8 place-items-center text-stone-500 hover:text-midnight"
+                  aria-label="Decrease quantity"
+                >
+                  −
+                </button>
+                <span className="w-6 text-center text-sm font-semibold tabular-nums">{l.quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity(l.productId, l.quantity + 1)}
+                  className="grid h-8 w-8 place-items-center text-stone-500 hover:text-midnight"
+                  aria-label="Increase quantity"
+                >
+                  +
+                </button>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-0.5 text-sm">
+                <span className="tabular-nums font-semibold text-stone-900">{formatNaira(l.quantity * l.unitPriceKobo)}</span>
+                <button type="button" onClick={() => remove(l.productId)} className="text-xs text-stone-400 hover:text-red-600">
+                  Remove
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 flex items-center justify-between rounded-xl bg-lime-soft px-3.5 py-3">
+          <span className="font-bold text-midnight">Subtotal</span>
+          <span className="tabular-nums text-lg font-extrabold text-midnight">{formatNaira(totalKobo)}</span>
+        </div>
       </div>
       <Link href="/checkout" className="btn w-full">
         Checkout
+      </Link>
+      <Link href="/" className="block text-center text-sm font-semibold text-stone-500 hover:text-midnight">
+        ← Continue shopping
       </Link>
     </div>
   );
