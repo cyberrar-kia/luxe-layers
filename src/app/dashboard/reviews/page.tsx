@@ -1,5 +1,6 @@
 import { listAllReviews } from "@/lib/reviews";
 import { listAllProducts } from "@/lib/products";
+import { PageHeader } from "@/components/dashboard/PageHeader";
 import { ReviewForm } from "./ReviewForm";
 import { deleteReviewAction } from "../actions";
 
@@ -9,6 +10,8 @@ export default async function ReviewsPage() {
 
   return (
     <div className="space-y-6">
+      <PageHeader title="Reviews" description="Testimonials shown on your homepage and product pages." />
+
       <div className="card">
         <h2 className="mb-1 text-sm font-extrabold text-stone-900">Add a review</h2>
         <p className="mb-4 text-xs text-stone-500">

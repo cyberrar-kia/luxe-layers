@@ -1,148 +1,138 @@
+import Link from "next/link";
 import { listOrders } from "@/lib/orders";
-import { getStoreSettings } from "@/lib/store-settings";
+import { listAllProducts } from "@/lib/products";
 import { formatNaira } from "@/lib/money";
-import { NIGERIAN_STATES } from "@/lib/nigeria";
-import { SaveButton } from "@/components/SaveButton";
-import { LogoForm } from "./LogoForm";
-import {
-  saveBrandColorAction,
-  saveDeliveryFeesAction,
-  saveHeroMediaAction,
-  savePixelIdsAction,
-  saveStoreDetailsAction,
-} from "./actions";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+
+function StatCard({ label, value, icon, accent }: { label: string; value: string; icon: React.ReactNode; accent?: boolean }) {
+  return (
+    <div className="card flex items-center gap-4">
+      <span
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+          accent ? "bg-[var(--brand)] text-white" : "bg-stone-100 text-stone-500"
+        }`}
+      >
+        {icon}
+      </span>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">{label}</p>
+        <p className="mt-0.5 text-2xl font-extrabold text-stone-900">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+function QuickLink({ href, title, description, icon }: { href: string; title: string; description: string; icon: React.ReactNode }) {
+  return (
+    <Link href={href} className="card flex items-start gap-4 transition hover:-translate-y-0.5 hover:shadow-pop">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lime-soft text-midnight">{icon}</span>
+      <div>
+        <p className="text-sm font-bold text-stone-900">{title}</p>
+        <p className="mt-0.5 text-xs text-stone-500">{description}</p>
+      </div>
+    </Link>
+  );
+}
 
 export default async function DashboardOverviewPage() {
-  const [orders, settings] = await Promise.all([listOrders(), getStoreSettings()]);
+  const [orders, products] = await Promise.all([listOrders(), listAllProducts()]);
   const paidOrders = orders.filter((o) => o.status === "paid");
   const revenueKobo = paidOrders.reduce((sum, o) => sum + o.total_kobo, 0);
-  const feeByState = new Map(settings.delivery_fees.map((f) => [f.location, f.feeKobo]));
+  const activeProducts = products.filter((p) => p.is_active);
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="card">
-          <p className="text-xs font-semibold uppercase text-stone-500">Orders</p>
-          <p className="mt-1 text-2xl font-extrabold text-stone-900">{orders.length}</p>
-        </div>
-        <div className="card">
-          <p className="text-xs font-semibold uppercase text-stone-500">Paid orders</p>
-          <p className="mt-1 text-2xl font-extrabold text-stone-900">{paidOrders.length}</p>
-        </div>
-        <div className="card">
-          <p className="text-xs font-semibold uppercase text-stone-500">Revenue</p>
-          <p className="mt-1 text-2xl font-extrabold text-midnight">{formatNaira(revenueKobo)}</p>
-        </div>
+      <PageHeader title="Overview" description="A quick look at how your store is doing." />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          label="Revenue"
+          value={formatNaira(revenueKobo)}
+          accent
+          icon={
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18M17 7.5c0-1.9-2.2-3.5-5-3.5s-5 1.6-5 3.5 2.2 3.3 5 3.5c2.8.2 5 1.6 5 3.5s-2.2 3.5-5 3.5-5-1.6-5-3.5" />
+            </svg>
+          }
+        />
+        <StatCard
+          label="Paid orders"
+          value={String(paidOrders.length)}
+          icon={
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="m5 13 4 4L19 7" />
+            </svg>
+          }
+        />
+        <StatCard
+          label="Total orders"
+          value={String(orders.length)}
+          icon={
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h10" />
+            </svg>
+          }
+        />
+        <StatCard
+          label="Active products"
+          value={`${activeProducts.length} / ${products.length}`}
+          icon={
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M20 7 12 3 4 7m16 0-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          }
+        />
       </div>
 
-      <div className="card">
-        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Store details</h2>
-        <p className="mb-4 text-xs text-stone-500">Shown on the storefront's homepage hero.</p>
-        <form action={saveStoreDetailsAction} className="space-y-3">
-          <div>
-            <label className="label" htmlFor="businessName">
-              Store name
-            </label>
-            <input id="businessName" name="businessName" defaultValue={settings.business_name} required className="input" />
-          </div>
-          <div>
-            <label className="label" htmlFor="tagline">
-              Tagline
-            </label>
-            <input id="tagline" name="tagline" defaultValue={settings.tagline} required className="input" />
-          </div>
-          <SaveButton />
-        </form>
-      </div>
-
-      <div className="card">
-        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Store logo</h2>
-        <p className="mb-4 text-xs text-stone-500">Shown in the header next to your store name. Leave as-is to keep the current one.</p>
-        <LogoForm logoUrl={settings.logo_url} />
-      </div>
-
-      <div className="card">
-        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Brand colour</h2>
-        <p className="mb-4 text-xs text-stone-500">
-          Your storefront's accent colour — used for the hero, the logo badge, the marquee, and primary buttons.
-        </p>
-        <form action={saveBrandColorAction} className="flex items-center gap-3">
-          <input
-            name="brandColor"
-            type="color"
-            defaultValue={settings.brand_color ?? "#0b1437"}
-            className="h-11 w-16 cursor-pointer rounded-lg border border-stone-300 bg-white p-1"
+      <div>
+        <h2 className="mb-3 text-sm font-extrabold text-stone-900">Quick actions</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <QuickLink
+            href="/dashboard/products"
+            title="Add a product"
+            description="Upload photos, set a price, sizes and colours."
+            icon={
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+            }
           />
-          <span className="text-sm text-stone-500">{settings.brand_color ?? "#0b1437"}</span>
-          <SaveButton />
-        </form>
-      </div>
-
-      <div className="card">
-        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Hero banner</h2>
-        <p className="mb-4 text-xs text-stone-500">
-          A full-bleed video or photo behind the homepage hero — paste a direct video link (.mp4), a YouTube link, or an
-          image URL. Leave blank for the plain background.
-        </p>
-        <form action={saveHeroMediaAction} className="flex gap-2">
-          <input
-            name="heroMediaUrl"
-            defaultValue={settings.hero_media_url ?? ""}
-            placeholder="https://… .mp4 or YouTube link"
-            className="input"
+          <QuickLink
+            href="/dashboard/orders"
+            title="View orders"
+            description="See every order placed, paid or pending."
+            icon={
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h10" />
+              </svg>
+            }
           />
-          <SaveButton className="shrink-0" />
-        </form>
-      </div>
-
-      <div className="card">
-        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Delivery fees by state</h2>
-        <p className="mb-4 text-xs text-stone-500">
-          Set a delivery fee for every state you deliver to — leave a state at ₦0 if you don't deliver there yet. The
-          customer picks their state at checkout and sees the price once they do.
-        </p>
-        <form action={saveDeliveryFeesAction} className="space-y-3">
-          <div className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
-            {NIGERIAN_STATES.map((state) => (
-              <div key={state} className="flex items-center gap-2">
-                <input type="hidden" name="location" value={state} />
-                <span className="w-32 shrink-0 text-sm text-stone-700">{state}</span>
-                <input
-                  name="feeNaira"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  defaultValue={feeByState.get(state) ? feeByState.get(state)! / 100 : ""}
-                  placeholder="0"
-                  className="input"
+          <QuickLink
+            href="/dashboard/reviews"
+            title="Manage reviews"
+            description="Add testimonials shown on your storefront."
+            icon={
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.9L12 16.9l-5.25 2.8 1-5.9L3.5 9.7l5.9-.9L12 3.5Z"
                 />
-              </div>
-            ))}
-          </div>
-          <SaveButton />
-        </form>
-      </div>
-
-      <div className="card">
-        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Ad pixels</h2>
-        <p className="mb-4 text-xs text-stone-500">
-          Tracks page views site-wide and a Purchase event when an order is confirmed paid. Leave blank to turn one off.
-        </p>
-        <form action={savePixelIdsAction} className="space-y-3">
-          <div>
-            <label className="label" htmlFor="metaPixelId">
-              Meta Pixel ID
-            </label>
-            <input id="metaPixelId" name="metaPixelId" defaultValue={settings.meta_pixel_id ?? ""} placeholder="e.g. 1234567890123456" className="input" />
-          </div>
-          <div>
-            <label className="label" htmlFor="snapPixelId">
-              Snapchat Pixel ID
-            </label>
-            <input id="snapPixelId" name="snapPixelId" defaultValue={settings.snap_pixel_id ?? ""} placeholder="e.g. a1b2c3d4-e5f6-7890-abcd-ef1234567890" className="input" />
-          </div>
-          <SaveButton />
-        </form>
+              </svg>
+            }
+          />
+          <QuickLink
+            href="/dashboard/settings"
+            title="Store settings"
+            description="Logo, brand colour, delivery fees and more."
+            icon={
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+                <circle cx="12" cy="12" r="3" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15 1.65 1.65 0 0 0 3.17 14H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.13.47.4.9.77 1.23.37.33.83.53 1.32.6H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+              </svg>
+            }
+          />
+        </div>
       </div>
     </div>
   );
