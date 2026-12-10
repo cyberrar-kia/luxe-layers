@@ -2,7 +2,14 @@ import { listOrders } from "@/lib/orders";
 import { getStoreSettings } from "@/lib/store-settings";
 import { formatNaira } from "@/lib/money";
 import { NIGERIAN_STATES } from "@/lib/nigeria";
-import { saveDeliveryFeesAction, saveHeroMediaAction, savePixelIdsAction, saveStoreDetailsAction } from "./actions";
+import { SaveButton } from "@/components/SaveButton";
+import {
+  saveBrandColorAction,
+  saveDeliveryFeesAction,
+  saveHeroMediaAction,
+  savePixelIdsAction,
+  saveStoreDetailsAction,
+} from "./actions";
 
 export default async function DashboardOverviewPage() {
   const [orders, settings] = await Promise.all([listOrders(), getStoreSettings()]);
@@ -43,9 +50,24 @@ export default async function DashboardOverviewPage() {
             </label>
             <input id="tagline" name="tagline" defaultValue={settings.tagline} required className="input" />
           </div>
-          <button type="submit" className="btn text-sm">
-            Save
-          </button>
+          <SaveButton />
+        </form>
+      </div>
+
+      <div className="card">
+        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Brand colour</h2>
+        <p className="mb-4 text-xs text-stone-500">
+          Your storefront's accent colour — used for the hero, the logo badge, the marquee, and primary buttons.
+        </p>
+        <form action={saveBrandColorAction} className="flex items-center gap-3">
+          <input
+            name="brandColor"
+            type="color"
+            defaultValue={settings.brand_color ?? "#0b1437"}
+            className="h-11 w-16 cursor-pointer rounded-lg border border-stone-300 bg-white p-1"
+          />
+          <span className="text-sm text-stone-500">{settings.brand_color ?? "#0b1437"}</span>
+          <SaveButton />
         </form>
       </div>
 
@@ -62,9 +84,7 @@ export default async function DashboardOverviewPage() {
             placeholder="https://… .mp4 or YouTube link"
             className="input"
           />
-          <button type="submit" className="btn shrink-0 text-sm">
-            Save
-          </button>
+          <SaveButton className="shrink-0" />
         </form>
       </div>
 
@@ -92,9 +112,7 @@ export default async function DashboardOverviewPage() {
               </div>
             ))}
           </div>
-          <button type="submit" className="btn text-sm">
-            Save
-          </button>
+          <SaveButton />
         </form>
       </div>
 
@@ -116,9 +134,7 @@ export default async function DashboardOverviewPage() {
             </label>
             <input id="snapPixelId" name="snapPixelId" defaultValue={settings.snap_pixel_id ?? ""} placeholder="e.g. a1b2c3d4-e5f6-7890-abcd-ef1234567890" className="input" />
           </div>
-          <button type="submit" className="btn text-sm">
-            Save
-          </button>
+          <SaveButton />
         </form>
       </div>
     </div>

@@ -12,6 +12,7 @@ export interface StoreSettings {
   meta_pixel_id: string | null;
   snap_pixel_id: string | null;
   hero_media_url: string | null;
+  brand_color: string | null;
 }
 
 const FALLBACK: StoreSettings = {
@@ -21,13 +22,18 @@ const FALLBACK: StoreSettings = {
   meta_pixel_id: null,
   snap_pixel_id: null,
   hero_media_url: null,
+  brand_color: null,
 };
 
 export async function getStoreSettings(): Promise<StoreSettings> {
   const row = await queryOne<StoreSettings>(
-    "SELECT business_name, tagline, delivery_fees, meta_pixel_id, snap_pixel_id, hero_media_url FROM store_settings",
+    "SELECT business_name, tagline, delivery_fees, meta_pixel_id, snap_pixel_id, hero_media_url, brand_color FROM store_settings",
   );
   return row ?? FALLBACK;
+}
+
+export async function setBrandColor(color: string | null): Promise<void> {
+  await query("UPDATE store_settings SET brand_color = $1, updated_at = now()", [color]);
 }
 
 export async function setDeliveryFees(fees: DeliveryFee[]): Promise<void> {

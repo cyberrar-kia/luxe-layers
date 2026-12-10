@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { setDeliveryFees, setHeroMediaUrl, setPixelIds, setStoreDetails, type DeliveryFee } from "@/lib/store-settings";
+import { setBrandColor, setDeliveryFees, setHeroMediaUrl, setPixelIds, setStoreDetails, type DeliveryFee } from "@/lib/store-settings";
 import { createProduct, getProduct, setProductActive, updateProduct, type ProductInput } from "@/lib/products";
 import { uploadProductImage, uploadProductVideo, UploadError } from "@/lib/storage";
 
@@ -34,6 +34,8 @@ async function parseProductFields(
   const stockRaw = String(formData.get("stock") || "").trim();
   const returnDaysRaw = String(formData.get("returnDays") || "").trim();
   const returnPolicy = String(formData.get("returnPolicy") || "").trim() || null;
+  const sizeLabel = String(formData.get("sizeLabel") || "").trim() || null;
+  const colorLabel = String(formData.get("colorLabel") || "").trim() || null;
   const videoUrlField = String(formData.get("videoUrl") || "").trim();
   const videoFile = formData.get("video");
   const imageFiles = formData.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
@@ -64,6 +66,8 @@ async function parseProductFields(
       stock: stockRaw ? Number(stockRaw) : null,
       returnDays: returnDaysRaw ? Number(returnDaysRaw) : null,
       returnPolicy,
+      sizeLabel,
+      colorLabel,
     },
     imageFiles,
   };
@@ -119,6 +123,13 @@ export async function saveStoreDetailsAction(formData: FormData): Promise<void> 
   const tagline = String(formData.get("tagline") || "").trim();
   if (!businessName || !tagline) return;
   await setStoreDetails({ businessName, tagline });
+  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
+}
+
+export async function saveBrandColorAction(formData: FormData): Promise<void> {
+  const color = String(formData.get("brandColor") || "").trim();
+  await setBrandColor(/^#[0-9a-fA-F]{6}$/.test(color) ? color : null);
   revalidatePath("/dashboard");
   revalidatePath("/", "layout");
 }

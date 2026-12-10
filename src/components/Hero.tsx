@@ -15,13 +15,13 @@ export function Hero({ businessName, tagline, heroMediaUrl }: { businessName: st
       {heroMediaUrl ? (
         <HeroMedia url={heroMediaUrl} className="absolute inset-0" />
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-midnight via-midnight to-midnight-2" />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, var(--brand), var(--brand-dark))" }} />
       )}
       <div
         className="absolute inset-0"
         style={{
           background: heroMediaUrl
-            ? "linear-gradient(100deg, rgba(11,20,55,0.82) 0%, rgba(11,20,55,0.55) 28%, transparent 55%), linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 45%)"
+            ? "linear-gradient(100deg, color-mix(in srgb, var(--brand) 82%, black) 0%, color-mix(in srgb, var(--brand) 55%, transparent) 28%, transparent 55%), linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 45%)"
             : "radial-gradient(circle at 20% 20%, rgb(198 242 78 / 0.12), transparent 55%)",
         }}
       />

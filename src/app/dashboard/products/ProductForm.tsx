@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { Product } from "@/lib/products";
+import { SaveButton } from "@/components/SaveButton";
 
 export interface ProductFormAction {
   (prevState: string | null, formData: FormData): Promise<string | null>;
@@ -21,7 +22,7 @@ export function ProductForm({
   product?: Product;
   submitLabel: string;
 }) {
-  const [error, formAction, pending] = useActionState(action, null);
+  const [error, formAction] = useActionState(action, null);
 
   return (
     <form action={formAction} className="space-y-4">
@@ -68,6 +69,34 @@ export function ProductForm({
             placeholder="Shown crossed out, for a discount"
             className="input"
           />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="label" htmlFor="sizeLabel">
+            Sizes — optional
+          </label>
+          <input
+            id="sizeLabel"
+            name="sizeLabel"
+            defaultValue={product?.size_label ?? undefined}
+            placeholder="46, 48, 50, 52, 54"
+            className="input"
+          />
+          <p className="mt-1 text-xs text-stone-500">Comma-separated. Shown as pickable buttons to shoppers.</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="colorLabel">
+            Colours — optional
+          </label>
+          <input
+            id="colorLabel"
+            name="colorLabel"
+            defaultValue={product?.color_label ?? undefined}
+            placeholder="Mustard, Brown"
+            className="input"
+          />
+          <p className="mt-1 text-xs text-stone-500">Comma-separated. Shown as pickable swatches to shoppers.</p>
         </div>
       </div>
       <div>
@@ -151,9 +180,7 @@ export function ProductForm({
           Show this product in my store
         </label>
       )}
-      <button type="submit" disabled={pending} className="btn">
-        {pending ? "Saving…" : submitLabel}
-      </button>
+      <SaveButton label={submitLabel} />
     </form>
   );
 }

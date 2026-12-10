@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getProduct } from "@/lib/products";
+import { getProduct, splitLabel } from "@/lib/products";
 import { formatNaira, percentOff } from "@/lib/money";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { HeroMedia } from "@/components/HeroMedia";
+import { VariantPicker } from "@/components/VariantPicker";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +55,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           )}
         </div>
         {product.description && <p className="mt-4 whitespace-pre-wrap text-sm text-stone-600">{product.description}</p>}
+        <div className="mt-5">
+          <VariantPicker sizes={splitLabel(product.size_label)} colors={splitLabel(product.color_label)} />
+        </div>
         <div className="mt-6">
           {soldOut ? (
             <p className="text-sm font-semibold text-stone-500">Sold out</p>
