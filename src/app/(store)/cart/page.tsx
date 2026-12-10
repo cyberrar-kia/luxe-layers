@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
-import { TrustBadge } from "@/components/TrustBadge";
 import { formatNaira } from "@/lib/money";
 
 export default function CartPage() {
@@ -11,23 +10,17 @@ export default function CartPage() {
 
   if (lines.length === 0) {
     return (
-      <>
-        <div className="card mx-auto mt-10 max-w-lg px-4 text-center">
-          <p className="font-semibold text-stone-800">Your cart is empty.</p>
-          <Link href="/" className="btn mt-4 inline-flex">
-            Continue shopping
-          </Link>
-        </div>
-        <div className="mt-8">
-          <TrustBadge />
-        </div>
-      </>
+      <div className="card mx-auto mt-10 max-w-lg px-4 text-center">
+        <p className="font-semibold text-stone-800">Your cart is empty.</p>
+        <Link href="/" className="btn mt-4 inline-flex">
+          Continue shopping
+        </Link>
+      </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 py-8">
-      <TrustBadge />
       <h1 className="text-lg font-extrabold tracking-tight text-midnight">Your cart</h1>
       <div className="card">
         <ul className="divide-y divide-stone-100">
