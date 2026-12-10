@@ -31,8 +31,25 @@ runtime network can't reach (`ENETUNREACH`). The pooler username is
 not `require` — Supabase's pooler cert chain fails Node's default strict
 verification (`SELF_SIGNED_CERT_IN_CHAIN`) otherwise.
 
+**Two different pooler ports, two different jobs** — mixing these up once
+took the whole site down with `EMAXCONNSESSION (max clients reached in
+session mode)` under completely ordinary traffic:
+- **`DATABASE_URL` — port 6543, transaction mode.** What the app itself
+  uses for every request (`db.ts`). Transaction mode multiplexes many
+  short-lived serverless invocations over a much smaller number of real
+  Postgres connections — session mode's connection cap (just 15, shared
+  across the whole project) gets exhausted almost immediately once more
+  than a couple of concurrent requests come in.
+- **`DIRECT_DATABASE_URL` — port 5432, session mode.** What
+  `scripts/migrate.ts` uses instead (it already falls back to
+  `DATABASE_URL` if this isn't set — don't rely on that fallback in
+  production). Migrations take a `pg_advisory_lock` that must hold across
+  several queries on the *same* underlying connection, which transaction
+  mode doesn't guarantee.
+
 ```
-DATABASE_URL=postgresql://luxe_layers_app.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=no-verify
+DATABASE_URL=postgresql://luxe_layers_app.<ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?sslmode=no-verify
+DIRECT_DATABASE_URL=postgresql://luxe_layers_app.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=no-verify
 SESSION_SECRET=<random>
 ADMIN_USERNAME=<username>
 ADMIN_PASSWORD_HASH=<bcrypt hash — see scripts/hash-password.ts>
