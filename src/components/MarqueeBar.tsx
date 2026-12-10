@@ -35,8 +35,9 @@ export function MarqueeBar() {
     return () => clearInterval(id);
   }, []);
 
-  // Cart/checkout drop the urgency banner for a calmer, trust-focused header instead.
-  if (pathname === "/cart" || pathname === "/checkout") return null;
+  // Only shown at cart/checkout, where the urgency nudge actually matters —
+  // not on the homepage or product pages.
+  if (pathname !== "/cart" && pathname !== "/checkout") return null;
 
   const { h, m, s } = format(remaining ?? 0);
 
