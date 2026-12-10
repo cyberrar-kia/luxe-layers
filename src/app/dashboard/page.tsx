@@ -3,6 +3,7 @@ import { getStoreSettings } from "@/lib/store-settings";
 import { formatNaira } from "@/lib/money";
 import { NIGERIAN_STATES } from "@/lib/nigeria";
 import { SaveButton } from "@/components/SaveButton";
+import { LogoForm } from "./LogoForm";
 import {
   saveBrandColorAction,
   saveDeliveryFeesAction,
@@ -52,6 +53,12 @@ export default async function DashboardOverviewPage() {
           </div>
           <SaveButton />
         </form>
+      </div>
+
+      <div className="card">
+        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Store logo</h2>
+        <p className="mb-4 text-xs text-stone-500">Shown in the header next to your store name. Leave as-is to keep the current one.</p>
+        <LogoForm logoUrl={settings.logo_url} />
       </div>
 
       <div className="card">

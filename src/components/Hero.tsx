@@ -27,13 +27,25 @@ export function Hero({ businessName, tagline, heroMediaUrl }: { businessName: st
       />
       <div className="relative flex min-h-[28rem] max-w-xl flex-col justify-center px-6 py-16 sm:min-h-[36rem] sm:px-10 sm:py-24">
         <div className="rise">
-          <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-white drop-shadow-lg sm:text-5xl">
+          <p className="text-xs font-bold uppercase tracking-[0.35em] text-lime drop-shadow-md">New arrivals</p>
+          <h1
+            className="mt-3 text-5xl leading-[1.05] text-white drop-shadow-lg sm:text-6xl"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
             {businessName}
           </h1>
-          <p className="mt-4 max-w-md text-lg text-stone-200 drop-shadow-md">{tagline}</p>
+          <div className="mt-5 flex items-center gap-3">
+            <span className="h-px w-10 bg-lime/70" />
+            <p
+              className="max-w-md text-xl text-stone-100 drop-shadow-md"
+              style={{ fontFamily: "var(--font-display)", fontStyle: "italic" }}
+            >
+              {tagline}
+            </p>
+          </div>
           <Link
             href="#products"
-            className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-base font-bold text-midnight shadow-lg transition hover:-translate-y-0.5"
+            className="mt-9 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-base font-bold text-midnight shadow-lg transition hover:-translate-y-0.5"
           >
             Shop the collection →
           </Link>

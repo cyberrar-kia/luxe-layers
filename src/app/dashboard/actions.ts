@@ -1,9 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { setBrandColor, setDeliveryFees, setHeroMediaUrl, setPixelIds, setStoreDetails, type DeliveryFee } from "@/lib/store-settings";
+import {
+  setBrandColor,
+  setDeliveryFees,
+  setHeroMediaUrl,
+  setLogoUrl,
+  setPixelIds,
+  setStoreDetails,
+  type DeliveryFee,
+} from "@/lib/store-settings";
 import { createProduct, getProduct, setProductActive, updateProduct, type ProductInput } from "@/lib/products";
-import { uploadProductImage, uploadProductVideo, UploadError } from "@/lib/storage";
+import { uploadProductImage, uploadProductVideo, uploadStoreLogo, UploadError } from "@/lib/storage";
+import { createReview, deleteReview } from "@/lib/reviews";
 
 export async function saveDeliveryFeesAction(formData: FormData): Promise<void> {
   const locations = formData.getAll("location") as string[];
@@ -147,4 +156,42 @@ export async function savePixelIdsAction(formData: FormData): Promise<void> {
   await setPixelIds({ metaPixelId: metaPixelId || null, snapPixelId: snapPixelId || null });
   revalidatePath("/dashboard");
   revalidatePath("/", "layout");
+}
+
+export async function saveLogoAction(_prevState: string | null, formData: FormData): Promise<string | null> {
+  const file = formData.get("logo");
+  if (!(file instanceof File) || file.size === 0) return null;
+  try {
+    const url = await uploadStoreLogo(file);
+    await setLogoUrl(url);
+  } catch (err) {
+    return err instanceof UploadError ? err.message : "Logo upload failed — please try again";
+  }
+  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
+  return null;
+}
+
+export async function addReviewAction(_prevState: string | null, formData: FormData): Promise<string | null> {
+  const authorName = String(formData.get("authorName") || "").trim();
+  const rating = Number(formData.get("rating"));
+  const body = String(formData.get("body") || "").trim();
+  const productId = String(formData.get("productId") || "").trim() || null;
+
+  if (!authorName) return "Give the reviewer a name";
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return "Pick a rating from 1 to 5";
+  if (!body) return "Write the review text";
+
+  await createReview({ productId, authorName, rating, body });
+  revalidatePath("/dashboard/reviews");
+  revalidatePath("/");
+  if (productId) revalidatePath(`/p/${productId}`);
+  return null;
+}
+
+export async function deleteReviewAction(id: string, productId: string | null): Promise<void> {
+  await deleteReview(id);
+  revalidatePath("/dashboard/reviews");
+  revalidatePath("/");
+  if (productId) revalidatePath(`/p/${productId}`);
 }

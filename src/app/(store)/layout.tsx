@@ -13,7 +13,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <div style={brandStyle}>
         <MarqueeBar />
         <div className="relative">
-          <StoreHeader businessName={settings.business_name} />
+          <StoreHeader businessName={settings.business_name} logoUrl={settings.logo_url} />
           <main>{children}</main>
         </div>
         <footer className="mx-auto max-w-5xl px-4 py-10 text-center text-xs text-stone-400">

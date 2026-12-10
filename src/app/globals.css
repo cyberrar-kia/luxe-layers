@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource/playfair-display/400-italic.css";
+@import "@fontsource/playfair-display/700.css";
 
 /*
  * Same design language as Selmo: midnight blue + lime, bold and vibrant —
@@ -8,6 +10,7 @@
  */
 @theme {
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Playfair Display", ui-serif, Georgia, serif;
 
   --color-midnight: #0b1437;
   --color-midnight-2: #16225a;

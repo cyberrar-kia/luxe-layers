@@ -43,3 +43,9 @@ export async function uploadProductVideo(file: File): Promise<string> {
   if (file.size > MAX_VIDEO_BYTES) throw new UploadError(`${file.name}: video is too large (max 4MB) — trim it shorter`);
   return upload(file);
 }
+
+export async function uploadStoreLogo(file: File): Promise<string> {
+  if (!ALLOWED_IMAGE_TYPES.has(file.type)) throw new UploadError(`${file.name}: only JPEG, PNG, WEBP or GIF images are allowed`);
+  if (file.size > MAX_IMAGE_BYTES) throw new UploadError(`${file.name}: image is too large (max 8MB)`);
+  return upload(file);
+}

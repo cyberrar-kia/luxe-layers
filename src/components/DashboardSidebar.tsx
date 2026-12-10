@@ -31,6 +31,19 @@ const NAV = [
       </svg>
     ),
   },
+  {
+    href: "/dashboard/reviews",
+    label: "Reviews",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" stroke="currentColor" className="h-5 w-5">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.9L12 16.9l-5.25 2.8 1-5.9L3.5 9.7l5.9-.9L12 3.5Z"
+        />
+      </svg>
+    ),
+  },
 ];
 
 export function DashboardSidebar() {

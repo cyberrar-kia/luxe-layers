@@ -2,21 +2,25 @@ import Link from "next/link";
 import Image from "next/image";
 import { listActiveProducts } from "@/lib/products";
 import { getStoreSettings } from "@/lib/store-settings";
+import { listReviews } from "@/lib/reviews";
 import { formatNaira, percentOff } from "@/lib/money";
 import { isDirectVideoUrl } from "@/lib/video";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { Hero } from "@/components/Hero";
+import { TrustBadge } from "@/components/TrustBadge";
+import { ReviewsSection } from "@/components/ReviewsSection";
 
 // Product list changes whenever she adds/hides something — never prerender
 // a stale snapshot at build time.
 export const dynamic = "force-dynamic";
 
 export default async function StoreHomePage() {
-  const [products, settings] = await Promise.all([listActiveProducts(), getStoreSettings()]);
+  const [products, settings, reviews] = await Promise.all([listActiveProducts(), getStoreSettings(), listReviews(null)]);
 
   return (
     <>
       <Hero businessName={settings.business_name} tagline={settings.tagline} heroMediaUrl={settings.hero_media_url} />
+      <TrustBadge />
 
       <div id="products" className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
         <h2 className="mb-6 text-2xl font-extrabold tracking-tight text-midnight sm:text-3xl">Top Collection</h2>
@@ -88,6 +92,12 @@ export default async function StoreHomePage() {
           </div>
         )}
       </div>
+
+      {reviews.length > 0 && (
+        <div className="mx-auto max-w-6xl px-4 pb-14 sm:pb-20">
+          <ReviewsSection title="What our customers say" reviews={reviews} />
+        </div>
+      )}
     </>
   );
 }

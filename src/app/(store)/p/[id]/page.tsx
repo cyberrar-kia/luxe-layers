@@ -1,16 +1,18 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getProduct, splitLabel } from "@/lib/products";
+import { listReviews } from "@/lib/reviews";
 import { formatNaira, percentOff } from "@/lib/money";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { HeroMedia } from "@/components/HeroMedia";
 import { VariantPicker } from "@/components/VariantPicker";
+import { ReviewsSection } from "@/components/ReviewsSection";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = await getProduct(id);
+  const [product, reviews] = await Promise.all([getProduct(id), listReviews(id)]);
   if (!product || !product.is_active) notFound();
 
   const soldOut = product.stock !== null && product.stock <= 0;
@@ -22,6 +24,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const thumbnails = hasVideo ? product.images : product.images.slice(1);
 
   return (
+    <>
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:grid-cols-2">
       <div className="space-y-3">
         <div className="relative aspect-square overflow-hidden rounded-2xl bg-stone-100">
@@ -75,5 +78,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         )}
       </div>
     </div>
+    {reviews.length > 0 && (
+      <div className="mx-auto max-w-5xl px-4 pb-14">
+        <ReviewsSection title="Customer reviews" reviews={reviews} />
+      </div>
+    )}
+    </>
   );
 }
