@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { IconCard, IconLock, IconTransfer, IconTruck } from "@/components/Icons";
 import { formatNaira } from "@/lib/money";
+import { NIGERIAN_STATES } from "@/lib/nigeria";
 import type { DeliveryFee } from "@/lib/store-settings";
 
 // Same two-column layout as Selmo's own storefront checkout (sticky order
@@ -16,11 +17,12 @@ import type { DeliveryFee } from "@/lib/store-settings";
 export function CheckoutForm({ deliveryFees }: { deliveryFees: DeliveryFee[] }) {
   const { lines, totalKobo, setQuantity, clear } = useCart();
   const router = useRouter();
-  const [location, setLocation] = useState(deliveryFees[0]?.location ?? "");
+  const [location, setLocation] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const deliveryFeeKobo = deliveryFees.find((f) => f.location === location)?.feeKobo ?? 0;
+  const feeByState = new Map(deliveryFees.map((f) => [f.location, f.feeKobo]));
+  const deliveryFeeKobo = location ? (feeByState.get(location) ?? 0) : 0;
   const grandTotalKobo = totalKobo + deliveryFeeKobo;
 
   if (lines.length === 0) {
@@ -57,54 +59,7 @@ export function CheckoutForm({ deliveryFees }: { deliveryFees: DeliveryFee[] }) 
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_380px] lg:items-start">
-      <aside className="order-1 lg:sticky lg:top-6 lg:order-2">
-        <section className="card">
-          <h2 className="font-bold text-midnight">Your order</h2>
-          <ul className="mt-3 divide-y divide-stone-100">
-            {lines.map((l) => (
-              <li key={l.productId} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-stone-100">
-                  {l.image && <Image src={l.image} alt="" fill className="object-cover" unoptimized />}
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-midnight px-1 text-[10px] font-bold text-white">
-                    {l.quantity}
-                  </span>
-                </div>
-                <div className="min-w-0 flex-1 text-sm">
-                  <p className="truncate font-semibold text-stone-900">{l.name}</p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-0.5 text-sm">
-                  <span className="tabular-nums font-semibold text-stone-900">
-                    {formatNaira(l.quantity * l.unitPriceKobo)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity(l.productId, 0)}
-                    className="text-xs text-stone-400 hover:text-red-600"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 space-y-1.5 border-t border-stone-200 pt-3 text-sm">
-            <p className="flex justify-between text-stone-500">
-              <span>Subtotal</span>
-              <span className="tabular-nums">{formatNaira(totalKobo)}</span>
-            </p>
-            <p className="flex justify-between text-stone-500">
-              <span>Delivery</span>
-              <span className="tabular-nums">{deliveryFees.length === 0 ? "—" : formatNaira(deliveryFeeKobo)}</span>
-            </p>
-          </div>
-          <div className="mt-3 flex items-center justify-between rounded-xl bg-lime-soft px-3.5 py-3">
-            <span className="font-bold text-midnight">Total</span>
-            <span className="tabular-nums text-lg font-extrabold text-midnight">{formatNaira(grandTotalKobo)}</span>
-          </div>
-        </section>
-      </aside>
-
-      <section className="card order-2 lg:order-1">
+      <section className="card">
         <div className="mb-4 flex items-center gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lime-soft text-midnight">
             <IconTruck className="h-4 w-4" />
@@ -143,7 +98,7 @@ export function CheckoutForm({ deliveryFees }: { deliveryFees: DeliveryFee[] }) 
           </div>
           <div>
             <label className="label" htmlFor="deliveryLocation">
-              Delivery location
+              Delivery state
             </label>
             <select
               id="deliveryLocation"
@@ -152,10 +107,13 @@ export function CheckoutForm({ deliveryFees }: { deliveryFees: DeliveryFee[] }) 
               onChange={(e) => setLocation(e.target.value)}
               required
             >
-              {deliveryFees.length === 0 && <option value="">No delivery locations set up yet</option>}
-              {deliveryFees.map((f) => (
-                <option key={f.location} value={f.location}>
-                  {f.location} — {formatNaira(f.feeKobo)}
+              <option value="" disabled>
+                Choose a state
+              </option>
+              {NIGERIAN_STATES.map((state) => (
+                <option key={state} value={state}>
+                  {state}
+                  {feeByState.has(state) ? ` — ${formatNaira(feeByState.get(state)!)}` : ""}
                 </option>
               ))}
             </select>
@@ -166,7 +124,7 @@ export function CheckoutForm({ deliveryFees }: { deliveryFees: DeliveryFee[] }) 
             </label>
             <textarea id="deliveryAddress" name="deliveryAddress" required rows={2} className="input" />
           </div>
-          <button type="submit" disabled={submitting || deliveryFees.length === 0} className="btn w-full">
+          <button type="submit" disabled={submitting || !location} className="btn w-full">
             {submitting ? "Starting payment…" : `Pay ${formatNaira(grandTotalKobo)}`}
           </button>
         </form>
@@ -179,6 +137,53 @@ export function CheckoutForm({ deliveryFees }: { deliveryFees: DeliveryFee[] }) 
           </span>
         </div>
       </section>
+
+      <aside className="lg:sticky lg:top-6">
+        <section className="card">
+          <h2 className="font-bold text-midnight">Your order</h2>
+          <ul className="mt-3 divide-y divide-stone-100">
+            {lines.map((l) => (
+              <li key={l.productId} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                  {l.image && <Image src={l.image} alt="" fill className="object-cover" unoptimized />}
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-midnight px-1 text-[10px] font-bold text-white">
+                    {l.quantity}
+                  </span>
+                </div>
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="truncate font-semibold text-stone-900">{l.name}</p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-0.5 text-sm">
+                  <span className="tabular-nums font-semibold text-stone-900">
+                    {formatNaira(l.quantity * l.unitPriceKobo)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity(l.productId, 0)}
+                    className="text-xs text-stone-400 hover:text-red-600"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 space-y-1.5 border-t border-stone-200 pt-3 text-sm">
+            <p className="flex justify-between text-stone-500">
+              <span>Subtotal</span>
+              <span className="tabular-nums">{formatNaira(totalKobo)}</span>
+            </p>
+            <p className="flex justify-between text-stone-500">
+              <span>Delivery</span>
+              <span className="tabular-nums">{location ? formatNaira(deliveryFeeKobo) : "Pick a state"}</span>
+            </p>
+          </div>
+          <div className="mt-3 flex items-center justify-between rounded-xl bg-lime-soft px-3.5 py-3">
+            <span className="font-bold text-midnight">Total</span>
+            <span className="tabular-nums text-lg font-extrabold text-midnight">{formatNaira(grandTotalKobo)}</span>
+          </div>
+        </section>
+      </aside>
     </div>
   );
 }

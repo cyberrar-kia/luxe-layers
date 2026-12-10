@@ -1,13 +1,14 @@
 import { listOrders } from "@/lib/orders";
 import { getStoreSettings } from "@/lib/store-settings";
 import { formatNaira } from "@/lib/money";
+import { NIGERIAN_STATES } from "@/lib/nigeria";
 import { saveDeliveryFeesAction, saveHeroMediaAction, savePixelIdsAction, saveStoreDetailsAction } from "./actions";
 
 export default async function DashboardOverviewPage() {
   const [orders, settings] = await Promise.all([listOrders(), getStoreSettings()]);
   const paidOrders = orders.filter((o) => o.status === "paid");
   const revenueKobo = paidOrders.reduce((sum, o) => sum + o.total_kobo, 0);
-  const fees = settings.delivery_fees.length > 0 ? settings.delivery_fees : [{ location: "", feeKobo: 0 }];
+  const feeByState = new Map(settings.delivery_fees.map((f) => [f.location, f.feeKobo]));
 
   return (
     <div className="space-y-6">
@@ -68,34 +69,32 @@ export default async function DashboardOverviewPage() {
       </div>
 
       <div className="card">
-        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Delivery fees by location</h2>
-        <p className="mb-4 text-xs text-stone-500">Shown to customers at checkout. Leave a row blank to remove it.</p>
+        <h2 className="mb-1 text-sm font-extrabold text-stone-900">Delivery fees by state</h2>
+        <p className="mb-4 text-xs text-stone-500">
+          Set a delivery fee for every state you deliver to — leave a state at ₦0 if you don't deliver there yet. The
+          customer picks their state at checkout and sees the price once they do.
+        </p>
         <form action={saveDeliveryFeesAction} className="space-y-3">
-          <div id="fee-rows" className="space-y-2">
-            {fees.map((f, i) => (
-              <div key={i} className="flex gap-2">
-                <input name="location" defaultValue={f.location} placeholder="Location (e.g. Lagos)" className="input" />
+          <div className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+            {NIGERIAN_STATES.map((state) => (
+              <div key={state} className="flex items-center gap-2">
+                <input type="hidden" name="location" value={state} />
+                <span className="w-32 shrink-0 text-sm text-stone-700">{state}</span>
                 <input
                   name="feeNaira"
                   type="number"
                   min={0}
                   step="0.01"
-                  defaultValue={f.feeKobo ? f.feeKobo / 100 : ""}
-                  placeholder="Fee (₦)"
-                  className="input w-32"
+                  defaultValue={feeByState.get(state) ? feeByState.get(state)! / 100 : ""}
+                  placeholder="0"
+                  className="input"
                 />
               </div>
             ))}
           </div>
-          <AddRowScript />
-          <div className="flex gap-2">
-            <button type="button" id="add-fee-row" className="btn-secondary text-sm">
-              + Add location
-            </button>
-            <button type="submit" className="btn text-sm">
-              Save
-            </button>
-          </div>
+          <button type="submit" className="btn text-sm">
+            Save
+          </button>
         </form>
       </div>
 
@@ -123,26 +122,5 @@ export default async function DashboardOverviewPage() {
         </form>
       </div>
     </div>
-  );
-}
-
-// Tiny bit of vanilla JS to add a blank row client-side — not worth a
-// separate client component for one button.
-function AddRowScript() {
-  return (
-    <script
-      dangerouslySetInnerHTML={{
-        __html: `
-          document.getElementById('add-fee-row')?.addEventListener('click', () => {
-            const rows = document.getElementById('fee-rows');
-            const row = document.createElement('div');
-            row.className = 'flex gap-2';
-            row.innerHTML = '<input name="location" placeholder="Location (e.g. Lagos)" class="input" />' +
-              '<input name="feeNaira" type="number" min="0" step="0.01" placeholder="Fee (₦)" class="input w-32" />';
-            rows?.appendChild(row);
-          });
-        `,
-      }}
-    />
   );
 }

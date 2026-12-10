@@ -5,8 +5,12 @@ export interface Product {
   name: string;
   description: string;
   price_kobo: number;
+  compare_at_price_kobo: number | null;
   images: string[];
+  video_url: string | null;
   stock: number | null;
+  return_days: number | null;
+  return_policy: string | null;
   is_active: boolean;
   created_at: string;
 }
@@ -23,19 +27,55 @@ export async function getProduct(id: string): Promise<Product | undefined> {
   return queryOne<Product>("SELECT * FROM products WHERE id = $1", [id]);
 }
 
-export async function createProduct(input: {
+export interface ProductInput {
   name: string;
   description: string;
   priceKobo: number;
+  compareAtPriceKobo: number | null;
   images: string[];
+  videoUrl: string | null;
   stock: number | null;
-}): Promise<Product> {
+  returnDays: number | null;
+  returnPolicy: string | null;
+}
+
+export async function createProduct(input: ProductInput): Promise<Product> {
   const row = await queryOne<Product>(
-    `INSERT INTO products (name, description, price_kobo, images, stock)
-     VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-    [input.name.trim(), input.description.trim(), input.priceKobo, input.images, input.stock],
+    `INSERT INTO products (name, description, price_kobo, compare_at_price_kobo, images, video_url, stock, return_days, return_policy)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+    [
+      input.name.trim(),
+      input.description.trim(),
+      input.priceKobo,
+      input.compareAtPriceKobo,
+      input.images,
+      input.videoUrl,
+      input.stock,
+      input.returnDays,
+      input.returnPolicy?.trim() || null,
+    ],
   );
   return row!;
+}
+
+export async function updateProduct(id: string, input: ProductInput): Promise<void> {
+  await query(
+    `UPDATE products SET name = $2, description = $3, price_kobo = $4, compare_at_price_kobo = $5,
+            images = $6, video_url = $7, stock = $8, return_days = $9, return_policy = $10
+       WHERE id = $1`,
+    [
+      id,
+      input.name.trim(),
+      input.description.trim(),
+      input.priceKobo,
+      input.compareAtPriceKobo,
+      input.images,
+      input.videoUrl,
+      input.stock,
+      input.returnDays,
+      input.returnPolicy?.trim() || null,
+    ],
+  );
 }
 
 export async function setProductActive(id: string, isActive: boolean): Promise<void> {

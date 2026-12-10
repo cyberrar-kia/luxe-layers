@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { listAllProducts, setProductActive } from "@/lib/products";
 import { formatNaira } from "@/lib/money";
 import { AddProductForm } from "./AddProductForm";
@@ -37,6 +38,9 @@ export default async function ProductsPage() {
                   {formatNaira(p.price_kobo)} · {p.stock === null ? "Unlimited stock" : `${p.stock} in stock`}
                 </p>
               </div>
+              <Link href={`/dashboard/products/${p.id}`} className="btn-secondary text-xs">
+                Edit
+              </Link>
               <form action={toggleActiveAction}>
                 <input type="hidden" name="id" value={p.id} />
                 <input type="hidden" name="isActive" value={String(p.is_active)} />
