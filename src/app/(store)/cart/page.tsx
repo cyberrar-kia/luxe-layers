@@ -25,38 +25,48 @@ export default function CartPage() {
       <div className="card">
         <ul className="divide-y divide-stone-100">
           {lines.map((l) => (
-            <li key={l.productId} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+            <li key={l.productId} className="flex gap-3 py-3 first:pt-0 last:pb-0">
               <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-stone-100">
                 {l.image && <Image src={l.image} alt="" fill className="object-cover" unoptimized />}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-stone-900">{l.name}</p>
-                <p className="text-sm text-stone-500">{formatNaira(l.unitPriceKobo)}</p>
-              </div>
-              <div className="flex shrink-0 items-center gap-1 rounded-lg border border-stone-200">
-                <button
-                  type="button"
-                  onClick={() => setQuantity(l.productId, Math.max(0, l.quantity - 1))}
-                  className="grid h-8 w-8 place-items-center text-stone-500 hover:text-midnight"
-                  aria-label="Decrease quantity"
-                >
-                  −
-                </button>
-                <span className="w-6 text-center text-sm font-semibold tabular-nums">{l.quantity}</span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity(l.productId, l.quantity + 1)}
-                  className="grid h-8 w-8 place-items-center text-stone-500 hover:text-midnight"
-                  aria-label="Increase quantity"
-                >
-                  +
-                </button>
-              </div>
-              <div className="flex shrink-0 flex-col items-end gap-0.5 text-sm">
-                <span className="tabular-nums font-semibold text-stone-900">{formatNaira(l.quantity * l.unitPriceKobo)}</span>
-                <button type="button" onClick={() => remove(l.productId)} className="text-xs text-stone-400 hover:text-red-600">
-                  Remove
-                </button>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-stone-900">{l.name}</p>
+                    <p className="truncate text-sm text-stone-500">{formatNaira(l.unitPriceKobo)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => remove(l.productId)}
+                    className="shrink-0 text-xs text-stone-400 hover:text-red-600"
+                  >
+                    Remove
+                  </button>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <div className="flex shrink-0 items-center gap-1 rounded-lg border border-stone-200">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(l.productId, Math.max(0, l.quantity - 1))}
+                      className="grid h-8 w-8 place-items-center text-stone-500 hover:text-midnight"
+                      aria-label="Decrease quantity"
+                    >
+                      −
+                    </button>
+                    <span className="w-6 text-center text-sm font-semibold tabular-nums">{l.quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(l.productId, l.quantity + 1)}
+                      className="grid h-8 w-8 place-items-center text-stone-500 hover:text-midnight"
+                      aria-label="Increase quantity"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <span className="truncate tabular-nums text-sm font-semibold text-stone-900">
+                    {formatNaira(l.quantity * l.unitPriceKobo)}
+                  </span>
+                </div>
               </div>
             </li>
           ))}
